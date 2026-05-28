@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Список продукции — Комфорт{% endblock %}
+
+{% block content %}
+<section class="section">
+    <h1 class="page-title">Продукция компании «Комфорт»</h1>
+
+    <div class="toolbar">
+        <div class="search-box">
+            <input type="text"
+                   id="searchInput"
+                   class="input input--search"
+                   placeholder="Поиск по продукции..."
+                   value="{{ search_query }}"
+                   oninput="applyFilters()">
+        </div>
+
+        <div class="filter-box">
+            <select id="typeFilter" class="select" onchange="applyFilters()">
+                <option value="" {% if not filter_type %}selected{% endif %}>Все типы продукции</option>
+                {% for pt in product_types %}
+                    <option value="{{ pt.name }}" {% if filter_type == pt.name %}selected{% endif %}>
+                        {{ pt.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="sort-box">
+            <select id="sortOrder" class="select" onchange="applyFilters()">
+                <option value="" {% if not sort_order %}selected{% endif %}>Без сортировки</option>
+                <option value="asc" {% if sort_order == 'asc' %}selected{% endif %}>Стоимость: по возрастанию</option>
+                <option value="desc" {% if sort_order == 'desc' %}selected{% endif %}>Стоимость: по убыванию</option>
+            </select>
+        </div>
+
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('add_product') }}" class="btn btn--primary">Добавить продукцию</a>
+        {% endif %}
+    </div>
+
+    {% if products %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Артикул</th>
+                    <th>Наименование</th>
+                    <th>Тип</th>
+                    <th>Мин. стоимость</th>
+                    <th>Основной материал</th>
+                    <th>Время изготовления (ч)</th>
+                    {% if session.get('user_id') %}
+                        <th>Действия</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                    <tr onclick="{% if session.get('user_id') %}window.location='{{ url_for('edit_product', product_id=product.id) }}'{% endif %}"
+                        class="{% if session.get('user_id') %}table-row--clickable{% endif %}">
+                        <td>{{ product.article }}</td>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.product_type.name }}</td>
+                        <td>{{ "{:,.2f}".format(product.min_cost).replace(",", " ") }} ₽</td>
+                        <td>{{ product.main_material.name }}</td>
+                        <td>{{ product._total_time }}</td>
+                        {% if session.get('user_id') %}
+                            <td>
+                                <a href="{{ url_for('edit_product', product_id=product.id) }}" class="btn btn--small">Изменить</a>
+                                <form action="{{ url_for('delete_product', product_id=product.id) }}" method="POST" class="form-inline" onsubmit="return confirm('Вы уверены, что хотите удалить эту продукцию?');">
+                                    <button type="submit" class="btn btn--danger btn--small">Удалить</button>
+                                </form>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <p>Продукция не найдена</p>
+        </div>
+    {% endif %}
+</section>
+
+<script>
+function applyFilters() {
+    const search = document.getElementById('searchInput').value;
+    const type = document.getElementById('typeFilter').value;
+    const sort = document.getElementById('sortOrder').value;
+
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (type) params.set('type', type);
+    if (sort) params.set('sort', sort);
+
+    window.location.href = '/' + (params.toString() ? '?' + params.toString() : '');
+}
+</script>
+{% endblock %}

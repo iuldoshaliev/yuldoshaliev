@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Редактирование' if product else 'Добавление' }} продукции — Комфорт{% endblock %}
+
+{% block content %}
+<section class="section">
+    <h1 class="page-title">{{ 'Редактирование' if product else 'Добавление' }} продукции</h1>
+
+    <div class="card" style="max-width: 600px;">
+        <form method="POST">
+            <div class="form-group">
+                <label class="label" for="article">Артикул</label>
+                <input type="number" id="article" name="article" class="input" required
+                       value="{{ product.article if product else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="label" for="name">Наименование</label>
+                <input type="text" id="name" name="name" class="input" required
+                       value="{{ product.name if product else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="label" for="product_type_id">Тип продукции</label>
+                <select id="product_type_id" name="product_type_id" class="select" required>
+                    <option value="">-- Выберите тип --</option>
+                    {% for pt in product_types %}
+                        <option value="{{ pt.id }}" {% if product and product.product_type_id == pt.id %}selected{% endif %}>
+                            {{ pt.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="label" for="min_cost">Минимальная стоимость для партнера</label>
+                <input type="number" id="min_cost" name="min_cost" class="input" step="0.01" min="0" required
+                       value="{{ product.min_cost if product else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="label" for="main_material_id">Основной материал</label>
+                <select id="main_material_id" name="main_material_id" class="select" required>
+                    <option value="">-- Выберите материал --</option>
+                    {% for mt in materials %}
+                        <option value="{{ mt.id }}" {% if product and product.main_material_id == mt.id %}selected{% endif %}>
+                            {{ mt.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn--primary">{{ 'Сохранить' if product else 'Добавить' }}</button>
+                <a href="{{ url_for('index') }}" class="btn btn--secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Цеха производства — Комфорт{% endblock %}
+
+{% block content %}
+<section class="section">
+    <h1 class="page-title">Цеха производства</h1>
+
+    {% if workshops %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Название цеха</th>
+                    <th>Тип цеха</th>
+                    <th>Количество человек</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ws in workshops %}
+                    <tr>
+                        <td>{{ ws.name }}</td>
+                        <td>{{ ws.workshop_type }}</td>
+                        <td>{{ ws.worker_count }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <p>Данные о цехах отсутствуют</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
